@@ -191,8 +191,9 @@ function onBatch(state: BarsState, batch: Batch): OrderInput[] {
     ema10.set(symbol, prev === null ? closeD : prev + (2 / 11) * (closeD - prev));
   }
 
-  // Need 240 bars of history for the entry gate before any trading.
-  if (closes.get('NVDAX')!.length <= GATE_BARS || state.warmingUp) return orders;
+  // No decisions before 61 bars: the momentum lookbacks need history (the core
+  // entries additionally need 240 bars, enforced by trailingReturn's null).
+  if (state.seq < N_IN + 1 || state.warmingUp) return orders;
 
   // --- order emitters (cap at the harness limit; exits are emitted first) ---
   let cashReserved = 0n;
